@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rachel's RDR2 100% Tracker" />
+  <title>Rachel's RDR2 100% Tracker</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel (Western headers) & Inter (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#11100E',
+            surface: '#1B1917',
+            surfaceHover: '#25221F',
+            borderDark: '#2F2A24',
+            amberGold: '#D49B4B',
+            amberGlow: '#E6B36A',
+            rustRed: '#C8523B',
+            parchment: '#EFEBE4',
+            mutedSand: '#9E968A'
+          },
+          fontFamily: {
+            western: ['Cinzel', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #11100E;
+      color: #EFEBE4;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-image: radial-gradient(rgba(212, 155, 75, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    @keyframes sparkleFloat {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-6px) scale(1.25);
+        opacity: 1;
+      }
+    }
+
+    .sparkle {
+      animation: sparkleFloat 2.2s ease-in-out infinite;
+    }
+
+    .sparkle-delay-1 {
+      animation-delay: 0.4s;
+    }
+
+    .sparkle-delay-2 {
+      animation-delay: 0.8s;
+    }
+
+    .sparkle-delay-3 {
+      animation-delay: 1.2s;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24">
+
+  <!-- Sticky Top Header & Chapter Pills -->
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-borderDark">
+    <div class="max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-2">
+      <!-- Top Row: Emblem, Title, Map Button, % Pill -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amberGold/15 border border-amberGold/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amberGold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+          </div>
+          <h1 class="font-western font-bold text-sm sm:text-base md:text-lg tracking-wide text-parchment truncate">
+            Rachel's RDR2 100% Tracker
+          </h1>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="https://rdr2map.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open RDR2 Interactive Map"
+            title="RDR2 Interactive Map"
+            class="w-8 h-8 rounded-full bg-surface border border-borderDark hover:border-amberGold/60 text-amberGold flex items-center justify-center transition-colors"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" y1="3" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+          </a>
+          <div id="header-percent-pill" class="px-2.5 py-1 rounded-full bg-amberGold/15 border border-amberGold/40 text-amberGlow text-xs font-semibold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amberGold"></span>
+            <span id="header-percent-text">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky Horizontal Chapter Pill Tabs -->
+      <nav id="chapter-tabs" class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" aria-label="Chapter Navigation"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="space-y-4">
+      <!-- Overall Progress Card -->
+      <div class="rounded-2xl bg-surface border border-borderDark p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <!-- SVG Circular Progress Ring -->
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full" viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" stroke="#2F2A24" stroke-width="10" fill="transparent" />
+              <circle
+                id="dashboard-ring"
+                class="progress-ring-circle"
+                cx="60"
+                cy="60"
+                r="50"
+                stroke="#D49B4B"
+                stroke-width="10"
+                stroke-linecap="round"
+                fill="transparent"
+                stroke-dasharray="314.16"
+                stroke-dashoffset="314.16"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="dashboard-percent" class="text-2xl font-bold text-parchment leading-none">0%</span>
+              <span class="text-[10px] tracking-widest uppercase text-mutedSand mt-1">Complete</span>
+            </div>
+          </div>
+
+          <!-- Progress Stats -->
+          <div class="flex-1 w-full text-center sm:text-left">
+            <h2 class="font-western text-lg font-bold text-amberGlow tracking-wide">Overall Progress</h2>
+            <p class="text-xs text-mutedSand mt-0.5 mb-3">Tap any chapter below to pick up where you left off.</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-obsidian/70 border border-borderDark p-2.5">
+                <div id="stat-done" class="text-lg font-bold text-parchment">0</div>
+                <div class="text-[10px] uppercase tracking-wider text-mutedSand">Done</div>
+              </div>
+              <div class="rounded-xl bg-obsidian/70 border border-borderDark p-2.5">
+                <div id="stat-left" class="text-lg font-bold text-parchment">0</div>
+                <div class="text-[10px] uppercase tracking-wider text-mutedSand">Left</div>
+              </div>
+              <div class="rounded-xl bg-obsidian/70 border border-rustRed/40 p-2.5">
+                <div id="stat-missable" class="text-lg font-bold text-rustRed">0</div>
+                <div class="text-[10px] uppercase tracking-wider text-rustRed/90">Missable</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prominent RDR2 Interactive Map Card -->
+      <a
+        href="https://rdr2map.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group flex items-center justify-between gap-3 rounded-2xl bg-surface border border-amberGold/30 hover:border-amberGold/70 p-4 transition-all"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amberGold/15 border border-amberGold/40 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-amberGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+              <line x1="9" y1="3" x2="9" y2="18" />
+              <line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-western text-sm font-bold text-parchment group-hover:text-amberGlow transition-colors">RDR2 Interactive Map</h3>
+            <p class="text-xs text-mutedSand truncate">Collectibles, Dino Bones, Dreamcatchers &amp; Strangers</p>
+          </div>
+        </div>
+        <span class="px-3 py-1.5 rounded-full bg-amberGold/15 border border-amberGold/40 text-amberGlow text-xs font-semibold shrink-0 flex items-center gap-1">
+          Open
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </span>
+      </a>
+
+      <!-- Chapter Readiness -->
+      <div>
+        <div class="flex items-center justify-between mb-2 px-1">
+          <h2 class="font-western text-sm font-bold uppercase tracking-wider text-parchment">Chapter Readiness</h2>
+          <span class="text-xs text-mutedSand">Tap to open</span>
+        </div>
+        <div id="chapter-readiness-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- Category Breakdown -->
+      <div class="rounded-2xl bg-surface border border-borderDark p-4">
+        <h2 class="font-western text-sm font-bold uppercase tracking-wider text-parchment mb-3">Category Breakdown</h2>
+        <div id="category-breakdown-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Save & Backup Card -->
+      <div class="rounded-2xl bg-surface border border-borderDark p-4 space-y-3">
+        <div>
+          <h2 class="font-western text-sm font-bold uppercase tracking-wider text-parchment">Save &amp; Backup</h2>
+          <p class="text-xs text-mutedSand mt-0.5">Progress auto-saves in this browser. Export a backup before clearing Safari data or moving devices.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button
+            id="btn-copy-backup"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-amberGold/15 border border-amberGold/40 hover:bg-amberGold/25 text-amberGlow text-xs font-semibold transition-colors"
+          >
+            Copy JSON Backup
+          </button>
+          <button
+            id="btn-download-backup"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-obsidian border border-borderDark hover:border-amberGold/50 text-parchment text-xs font-semibold transition-colors"
+          >
+            Download JSON
+          </button>
+          <button
+            id="btn-open-import"
+            type="button"
+            class="px-3 py-2.5 rounded-xl bg-obsidian border border-borderDark hover:border-amberGold/50 text-parchment text-xs font-semibold transition-colors"
+          >
+            Import JSON
+          </button>
+        </div>
+        <button
+          id="btn-open-reset"
+          type="button"
+          class="w-full px-3 py-2.5 rounded-xl bg-rustRed/10 border border-rustRed/40 hover:bg-rustRed/20 text-rustRed text-xs font-semibold transition-colors"
+        >
+          Reset All Progress
+        </button>
+      </div>
+    </section>
+
+    <!-- CHAPTER VIEW -->
+    <section id="view-chapter" class="hidden space-y-3">
+      <!-- Chapter Header Card -->
+      <div class="rounded-2xl bg-surface border border-borderDark p-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="chapter-view-title" class="font-western text-lg font-bold text-amberGlow">Chapter</h2>
+            <p id="chapter-view-subtitle" class="text-xs text-mutedSand mt-0.5">0 of 0 completed</p>
+          </div>
+          <span id="chapter-view-badge" class="px-2.5 py-1 rounded-full bg-amberGold/15 border border-amberGold/40 text-amberGlow text-xs font-semibold shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-obsidian border border-borderDark overflow-hidden mt-3">
+          <div id="chapter-view-bar" class="h-full bg-amberGold transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Search & Hide Done Controls -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-mutedSand absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            id="chapter-search-input"
+            type="search"
+            placeholder="Search items in this chapter..."
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-surface border border-borderDark focus:border-amberGold/60 focus:outline-none text-sm text-parchment placeholder-mutedSand"
+          />
+        </div>
+        <button
+          id="btn-hide-done"
+          type="button"
+          class="px-3.5 py-2.5 rounded-xl bg-surface border border-borderDark text-xs font-semibold text-mutedSand whitespace-nowrap transition-colors"
+        >
+          Hide Done
+        </button>
+      </div>
+
+      <!-- Collapsible Accordions Container -->
+      <div id="chapter-accordions" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- Sub-Checklist Modal (Compendium, Challenges, Collectibles & Misc) -->
+  <div id="sublist-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full sm:max-w-lg max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-surface border border-borderDark shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-4 border-b border-borderDark flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="sublist-modal-title" class="font-western text-base font-bold text-amberGlow truncate">Checklist</h3>
+          <p id="sublist-modal-subtitle" class="text-xs text-mutedSand mt-0.5">0 / 0 completed</p>
+        </div>
+        <button
+          id="btn-close-sublist"
+          type="button"
+          aria-label="Close checklist"
+          class="w-8 h-8 rounded-lg bg-obsidian border border-borderDark hover:border-amberGold/50 text-mutedSand hover:text-parchment flex items-center justify-center shrink-0"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Search & Bulk Actions -->
+      <div class="p-3 border-b border-borderDark bg-obsidian/40 space-y-2">
+        <input
+          id="sublist-search-input"
+          type="search"
+          placeholder="Filter sub-items..."
+          class="w-full px-3 py-2 rounded-xl bg-surface border border-borderDark focus:border-amberGold/60 focus:outline-none text-sm text-parchment placeholder-mutedSand"
+        />
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button
+              id="btn-sublist-check-all"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-amberGold/15 border border-amberGold/40 text-amberGlow text-xs font-semibold hover:bg-amberGold/25 transition-colors"
+            >
+              Check All
+            </button>
+            <button
+              id="btn-sublist-clear-all"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg bg-obsidian border border-borderDark text-mutedSand hover:text-parchment text-xs font-semibold transition-colors"
+            >
+              Clear All
+            </button>
+          </div>
+          <span id="sublist-modal-counter" class="text-xs font-semibold text-amberGlow">0 / 0</span>
+        </div>
+      </div>
+
+      <!-- Modal Scrollable List -->
+      <div id="sublist-modal-body" class="flex-1 overflow-y-auto p-3 space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Import JSON Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-borderDark p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-western text-base font-bold text-amberGlow">Import JSON Backup</h3>
+        <button id="btn-close-import" type="button" class="text-mutedSand hover:text-parchment p-1" aria-label="Close import modal">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-mutedSand">Paste your exported JSON backup below to restore your progress.</p>
+      <textarea
+        id="import-json-textarea"
+        rows="7"
+        placeholder='{"checked": {...}, "subchecks": {...}}'
+        class="w-full p-3 rounded-xl bg-obsidian border border-borderDark focus:border-amberGold/60 focus:outline-none text-xs font-mono text-parchment"
+      ></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-import" type="button" class="px-3 py-2 rounded-xl bg-obsidian border border-borderDark text-xs font-semibold text-mutedSand">Cancel</button>
+        <button id="btn-confirm-import" type="button" class="px-4 py-2 rounded-xl bg-amberGold text-obsidian text-xs font-bold hover:bg-amberGlow transition-colors">Restore Backup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal (Never uses window.confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-rustRed/50 p-5 space-y-4 shadow-2xl">
+      <div>
+        <h3 class="font-western text-base font-bold text-rustRed">Reset All Progress?</h3>
+        <p class="text-xs text-mutedSand mt-1">This will clear every checked mission, collectible, challenge, and compendium item on this device. Consider exporting a JSON backup first.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian border border-borderDark text-xs font-semibold text-parchment">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-4 py-2 rounded-xl bg-rustRed text-white text-xs font-bold hover:opacity-90 transition-opacity">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Confirmation Modal for Removing Checkmarks / Clearing Progress -->
+  <div id="confirm-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-amberGold/50 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rustRed/15 border border-rustRed/40 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-rustRed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h3 id="confirm-modal-title" class="font-western text-base font-bold text-amberGlow">Are you sure?</h3>
+          <p id="confirm-modal-message" class="text-xs text-mutedSand mt-1 leading-relaxed">Are you sure you want to remove this checkmark?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-obsidian border border-borderDark hover:border-amberGold/40 text-xs font-semibold text-parchment transition-colors">Cancel</button>
+        <button id="btn-confirm-accept" type="button" class="px-4 py-2 rounded-xl bg-rustRed text-white text-xs font-bold hover:opacity-90 transition-opacity">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden 100% Completion Easter Egg Modal -->
+  <div id="celebration-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-md rounded-3xl bg-surface border-2 border-amberGold p-6 sm:p-8 text-center shadow-2xl overflow-hidden">
+      <!-- Golden Sparkles -->
+      <span class="sparkle absolute top-4 left-6 text-amberGlow text-xl select-none">✦</span>
+      <span class="sparkle sparkle-delay-1 absolute top-6 right-8 text-amberGold text-2xl select-none">✧</span>
+      <span class="sparkle sparkle-delay-2 absolute bottom-6 left-8 text-amberGold text-lg select-none">✦</span>
+      <span class="sparkle sparkle-delay-3 absolute bottom-5 right-6 text-amberGlow text-2xl select-none">✧</span>
+
+      <div class="mx-auto w-20 h-20 rounded-full bg-amberGold/20 border-2 border-amberGold flex items-center justify-center mb-4">
+        <svg class="w-11 h-11 text-amberGlow" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+        </svg>
+      </div>
+
+      <p class="text-xs font-bold uppercase tracking-[0.25em] text-amberGold mb-2">100% Total Completion</p>
+      <h3 class="font-western text-xl sm:text-2xl font-bold text-parchment leading-snug">
+        Congratulations Ray! From a proud Dad!
+      </h3>
+      <p class="text-xs text-mutedSand mt-3">
+        Every mission, challenge, collectible, and compendium entry checked off. Legend of the West achieved!
+      </p>
+
+      <button
+        id="btn-close-celebration"
+        type="button"
+        class="mt-6 px-6 py-2.5 rounded-full bg-amberGold text-obsidian font-bold text-sm hover:bg-amberGlow transition-colors"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toast-message" class="px-4 py-2 rounded-full bg-surface border border-amberGold/50 text-parchment text-xs font-semibold shadow-xl whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // CHAPTER DEFINITIONS
+      // =========================================================================
+      const CHAPTERS = [
+        { id: 'dashboard', label: 'Dashboard', title: 'Dashboard' },
+        { id: 'ch1', label: 'Ch 1', title: 'Chapter 1: Colter' },
+        { id: 'ch2', label: 'Ch 2', title: 'Chapter 2: Horseshoe Overlook' },
+        { id: 'ch3', label: 'Ch 3', title: 'Chapter 3: Clemens Point' },
+        { id: 'ch4', label: 'Ch 4', title: 'Chapter 4: Shady Belle' },
+        { id: 'ch5', label: 'Ch 5', title: 'Chapter 5: Guarma' },
+        { id: 'ch6', label: 'Ch 6', title: 'Chapter 6: Beaver Hollow' },
+        { id: 'epilogue', label: 'Epilogue', title: 'Epilogue: Pronghorn Ranch & Beecher\'s Hope' },
+        { id: 'global', label: 'Global', title: 'Global 100% Requirements' }
+      ];
+
+      // =========================================================================
+      // MASTER CHECKLIST DATA
+      // =========================================================================
+      const CHECKLIST_ITEMS = [
+        // Chapter 1: Colter
+        { id: 'ch1-st1', chapter: 'ch1', category: 'Story Missions', title: 'Outlaws from the West', note: 'Opening shootout and cabin rescue in Colter.', missable: false },
+        { id: 'ch1-st2', chapter: 'ch1', category: 'Story Missions', title: 'Enter, Pursued by a Memory', note: 'Search the mountains with Javier to rescue John.', missable: false },
+        { id: 'ch1-st3', chapter: 'ch1', category: 'Story Missions', title: 'Old Friends', note: 'Raid the O\'Driscoll camp near Ewing Basin.', missable: false },
+        { id: 'ch1-st4', chapter: 'ch1', category: 'Story Missions', title: 'The Aftermath of Genesis', note: 'Hunt deer with Charles using the bow.', missable: false },
+        { id: 'ch1-st5', chapter: 'ch1', category: 'Story Missions', title: 'Who the Hell is Leviticus Cornwall?', note: 'First train robbery with the gang.', missable: false },
+        { id: 'ch1-st6', chapter: 'ch1', category: 'Story Missions', title: 'Eastward Bound', note: 'Drive the wagon down from Colter to Horseshoe Overlook.', missable: false },
+
+        // Chapter 2: Horseshoe Overlook
+        { id: 'ch2-st1', chapter: 'ch2', category: 'Story Missions', title: 'Polite Society, Valentine Style', note: 'Ride into Valentine with Uncle, Karen, Mary-Beth, and Tilly.', missable: false },
+        { id: 'ch2-st2', chapter: 'ch2', category: 'Story Missions', title: 'Americans at Rest', note: 'Saloon brawl with Tommy in Valentine.', missable: false },
+        { id: 'ch2-st3', chapter: 'ch2', category: 'Story Missions', title: 'Exit Pursued by a Bruised Ego', note: 'Hunting trip with Hosea; unlocks Stables & Legendary Animals.', missable: false },
+        { id: 'ch2-st4', chapter: 'ch2', category: 'Story Missions', title: 'Paying a Social Call', note: 'Raid Six Point Cabin with Kieran.', missable: false },
+        { id: 'ch2-st5', chapter: 'ch2', category: 'Story Missions', title: 'Who is Not Without Sin', note: 'Play Poker and rescue Reverend Swanson.', missable: false },
+        { id: 'ch2-st6', chapter: 'ch2', category: 'Story Missions', title: 'A Quiet Time', note: 'Drinking night in Valentine with Lenny.', missable: false },
+        { id: 'ch2-st7', chapter: 'ch2', category: 'Story Missions', title: 'Money Lending and Other Sins (I-III)', note: 'Collect debts for Leopold Strauss.', missable: true },
+        { id: 'ch2-st8', chapter: 'ch2', category: 'Story Missions', title: 'We Loved Once and True (I-III)', note: 'Help Mary Linton rescue Jamie from the Chelonians.', missable: true },
+        { id: 'ch2-st9', chapter: 'ch2', category: 'Story Missions', title: 'Blessed are the Meek?', note: 'Break Micah out of the Strawberry jail.', missable: false },
+        { id: 'ch2-st10', chapter: 'ch2', category: 'Story Missions', title: 'The Spines of America', note: 'Rob Carmody Dell with Hosea; unlocks Fence.', missable: false },
+        { id: 'ch2-st11', chapter: 'ch2', category: 'Story Missions', title: 'Pouring Forth Oil (I-IV)', note: 'Steal an oil wagon and rob the Scarlett Meadows train.', missable: false },
+        { id: 'ch2-st12', chapter: 'ch2', category: 'Story Missions', title: 'A Fisher of Men', note: 'Take Jack fishing at Dakota River; unlocks Fishing Rod.', missable: false },
+        { id: 'ch2-st13', chapter: 'ch2', category: 'Story Missions', title: 'The First Shall Be Last', note: 'Rescue Sean from bounty hunters near Blackwater.', missable: false },
+        { id: 'ch2-st14', chapter: 'ch2', category: 'Story Missions', title: 'An American Pastoral Scene', note: 'Stagecoach robbery with Micah.', missable: false },
+        { id: 'ch2-st15', chapter: 'ch2', category: 'Story Missions', title: 'The Sheep and the Goats', note: 'Herd sheep into Valentine with John.', missable: false },
+        { id: 'ch2-st16', chapter: 'ch2', category: 'Story Missions', title: 'A Strange Kindness', note: 'Find the new camp at Clemens Point with Charles.', missable: false },
+        { id: 'ch2-ms1', chapter: 'ch2', category: 'Missables', title: 'Pearson\'s Scout Jacket Request', note: 'Trigger in Ch 2 around midday at Horseshoe Overlook.', missable: true },
+        { id: 'ch2-ms2', chapter: 'ch2', category: 'Missables', title: 'Five Camp Item Requests', note: 'Complete 5 companion requests across Ch 2-4 for Errand Boy.', missable: true },
+
+        // Chapter 3: Clemens Point
+        { id: 'ch3-st1', chapter: 'ch3', category: 'Story Missions', title: 'The New South', note: 'Meet Deputy Gray and go fishing with Dutch and Hosea.', missable: false },
+        { id: 'ch3-st2', chapter: 'ch3', category: 'Story Missions', title: 'Further Questions of Female Suffrage', note: 'Escort a wagon with Sadie into Rhodes.', missable: false },
+        { id: 'ch3-st3', chapter: 'ch3', category: 'Story Missions', title: 'American Distillation', note: 'Destroy the Braithwaite moonshine operation.', missable: false },
+        { id: 'ch3-st4', chapter: 'ch3', category: 'Story Missions', title: 'The Course of True Love (I-III)', note: 'Deliver letters between Beau Gray and Penelope Braithwaite.', missable: true },
+        { id: 'ch3-st5', chapter: 'ch3', category: 'Story Missions', title: 'Advertising, the New American Art', note: 'Hand out moonshine in the Rhodes saloon with Hosea.', missable: false },
+        { id: 'ch3-st6', chapter: 'ch3', category: 'Story Missions', title: 'Horse Flesh for Dinner', note: 'Steal Braithwaite horses; unlocks Horse Fence.', missable: false },
+        { id: 'ch3-st7', chapter: 'ch3', category: 'Story Missions', title: 'Friends in Very Low Places', note: 'Stagecoach robbery with Trelawny and Josiah.', missable: false },
+        { id: 'ch3-st8', chapter: 'ch3', category: 'Story Missions', title: 'An Honest Mistake', note: 'Rob the Cornwall stagecoach with Uncle, Bill, and Charles.', missable: false },
+        { id: 'ch3-st9', chapter: 'ch3', category: 'Story Missions', title: 'Preaching Forgiveness as He Went', note: 'Raid Shady Belle with Lenny.', missable: false },
+        { id: 'ch3-st10', chapter: 'ch3', category: 'Story Missions', title: 'Sodom? Back to Gomorrah', note: 'Rob the Valentine bank with Bill, Karen, and Lenny.', missable: false },
+        { id: 'ch3-st11', chapter: 'ch3', category: 'Story Missions', title: 'Blessed are the Peacemakers', note: 'Parley with Colm O\'Driscoll.', missable: false },
+        { id: 'ch3-st12', chapter: 'ch3', category: 'Story Missions', title: 'A Short Walk in a Pretty Town', note: 'Ambush in Rhodes with Bill, Micah, and Sean.', missable: false },
+        { id: 'ch3-st13', chapter: 'ch3', category: 'Story Missions', title: 'Blood Feuds, Ancient and Modern', note: 'Assault on Braithwaite Manor.', missable: false },
+        { id: 'ch3-st14', chapter: 'ch3', category: 'Story Missions', title: 'The Battle of Shady Belle', note: 'Clear the Lemoyne Raiders to move camp.', missable: false },
+        { id: 'ch3-ms1', chapter: 'ch3', category: 'Missables', title: 'Money Lending and Other Sins (IV)', note: 'Collect debt from Gwyn Hughes.', missable: true },
+
+        // Chapter 4: Shady Belle
+        { id: 'ch4-st1', chapter: 'ch4', category: 'Story Missions', title: 'The Joys of Civilization', note: 'Arrive in Saint Denis and track down Bronte\'s street kids.', missable: false },
+        { id: 'ch4-st2', chapter: 'ch4', category: 'Story Missions', title: 'Angelo Bronte, a Man of Honor', note: 'Recover Jack from Angelo Bronte.', missable: false },
+        { id: 'ch4-st3', chapter: 'ch4', category: 'Story Missions', title: 'No, No and Thrice, No', note: 'Rescue Tilly from Anthony Foreman.', missable: false },
+        { id: 'ch4-st4', chapter: 'ch4', category: 'Story Missions', title: 'The Gilded Cage', note: 'Attend the Mayor\'s garden party in Saint Denis.', missable: false },
+        { id: 'ch4-st5', chapter: 'ch4', category: 'Story Missions', title: 'A Fine Night of Debauchery', note: 'Riverboat poker heist with Trelawny, Javier, and Strauss.', missable: false },
+        { id: 'ch4-st6', chapter: 'ch4', category: 'Story Missions', title: 'Horsemen, Apocalypses', note: 'Defend Shady Belle from the O\'Driscolls.', missable: false },
+        { id: 'ch4-st7', chapter: 'ch4', category: 'Story Missions', title: 'Urban Pleasures', note: 'Rob the Saint Denis trolley station.', missable: false },
+        { id: 'ch4-st8', chapter: 'ch4', category: 'Story Missions', title: 'Country Pursuits', note: 'Hunt the Legendary Bull Gator with Dutch and Thomas.', missable: false },
+        { id: 'ch4-st9', chapter: 'ch4', category: 'Story Missions', title: 'Revenge is a Dish Best Eaten', note: 'Assault Angelo Bronte\'s mansion.', missable: false },
+        { id: 'ch4-st10', chapter: 'ch4', category: 'Story Missions', title: 'Banking, the Old American Art', note: 'Saint Denis bank heist.', missable: false },
+        { id: 'ch4-ms1', chapter: 'ch4', category: 'Missables', title: 'Help a Brother Out / Brothers and Sisters', note: 'Saint Denis honor missions (must complete in Ch 4).', missable: true },
+        { id: 'ch4-ms2', chapter: 'ch4', category: 'Missables', title: 'Fatherhood and Other Dreams (I-II)', note: 'Help Mary Linton in Saint Denis.', missable: true },
+
+        // Chapter 5: Guarma
+        { id: 'ch5-st1', chapter: 'ch5', category: 'Story Missions', title: 'Welcome to the New World', note: 'Survive the shipwreck and escape the chain gang.', missable: false },
+        { id: 'ch5-st2', chapter: 'ch5', category: 'Story Missions', title: 'Savagery Unleashed', note: 'Rescue Javier from Cinco Torres.', missable: false },
+        { id: 'ch5-st3', chapter: 'ch5', category: 'Story Missions', title: 'A Kind and Benevolent Despot', note: 'Defend the camp and destroy the warship.', missable: false },
+        { id: 'ch5-st4', chapter: 'ch5', category: 'Story Missions', title: 'Hell Hath No Fury', note: 'Break out of Guarma on a ship.', missable: false },
+        { id: 'ch5-st5', chapter: 'ch5', category: 'Story Missions', title: 'Paradise Mercifully Departed', note: 'Return to Van Horn and regroup at Lakay.', missable: false },
+        { id: 'ch5-st6', chapter: 'ch5', category: 'Story Missions', title: 'Dear Uncle Tacitus', note: 'Find the gang\'s letter at Shady Belle.', missable: false },
+        { id: 'ch5-st7', chapter: 'ch5', category: 'Story Missions', title: 'Fleeting Joy', note: 'Defend Lakay from Pinkertons.', missable: false },
+        { id: 'ch5-st8', chapter: 'ch5', category: 'Story Missions', title: 'That\'s Murfree Country', note: 'Clear Beaver Hollow with Charles.', missable: false },
+        { id: 'ch5-ms1', chapter: 'ch5', category: 'Missables', title: 'Guarma Exclusive Animals', note: 'Study macaws, boas, and booby birds if going for Zoologist.', missable: true },
+
+        // Chapter 6: Beaver Hollow
+        { id: 'ch6-st1', chapter: 'ch6', category: 'Story Missions', title: 'Icarus and Friends', note: 'Hot air balloon scout mission with Sadie.', missable: false },
+        { id: 'ch6-st2', chapter: 'ch6', category: 'Story Missions', title: 'Visiting Hours', note: 'Break John Marston out of Sisika Penitentiary.', missable: false },
+        { id: 'ch6-st3', chapter: 'ch6', category: 'Story Missions', title: 'Just a Social Call', note: 'Ambush Leviticus Cornwall in Annesburg.', missable: false },
+        { id: 'ch6-st4', chapter: 'ch6', category: 'Story Missions', title: 'A Rage Unleashed', note: 'Help Eagle Flies steal horses from the Army.', missable: false },
+        { id: 'ch6-st5', chapter: 'ch6', category: 'Story Missions', title: 'Archaeology for Beginners', note: 'Retrieve the sacred relics for Rains Fall.', missable: true },
+        { id: 'ch6-st6', chapter: 'ch6', category: 'Story Missions', title: 'Honor, Amongst Thieves', note: 'Steal vaccines from the Army with Captain Monroe.', missable: true },
+        { id: 'ch6-st7', chapter: 'ch6', category: 'Story Missions', title: 'The Bridge to Nowhere', note: 'Blow up Bacchus Bridge with John.', missable: false },
+        { id: 'ch6-st8', chapter: 'ch6', category: 'Story Missions', title: 'The Delights of Van Horn', note: 'Steal dynamite wagon with Bill and Micah.', missable: false },
+        { id: 'ch6-st9', chapter: 'ch6', category: 'Story Missions', title: 'Goodbye, Dear Friend', note: 'Attend Colm O\'Driscoll\'s hanging in Saint Denis.', missable: false },
+        { id: 'ch6-st10', chapter: 'ch6', category: 'Story Missions', title: 'Favored Sons', note: 'Fight the Army at the oil fields with Dutch and Eagle Flies.', missable: false },
+        { id: 'ch6-st11', chapter: 'ch6', category: 'Story Missions', title: 'The King\'s Son', note: 'Rescue Eagle Flies from Fort Wallace.', missable: false },
+        { id: 'ch6-st12', chapter: 'ch6', category: 'Story Missions', title: 'My Last Boy', note: 'Battle at Cornwall Kerosene & Tar.', missable: false },
+        { id: 'ch6-st13', chapter: 'ch6', category: 'Story Missions', title: 'Our Best Selves', note: 'Final train robbery with the gang.', missable: false },
+        { id: 'ch6-st14', chapter: 'ch6', category: 'Story Missions', title: 'Red Dead Redemption', note: 'Finale of Arthur Morgan\'s story.', missable: false },
+        { id: 'ch6-ms1', chapter: 'ch6', category: 'Missables', title: 'Do Not Seek Absolution (I-II)', note: 'High-honor Edith Downes missions in Annesburg.', missable: true },
+        { id: 'ch6-ms2', chapter: 'ch6', category: 'Missables', title: 'Money Lending and Other Sins (VI-VII)', note: 'Final Strauss debts; triggers Lending a Hand progress.', missable: true },
+
+        // Epilogue: Parts 1 & 2
+        { id: 'ep-st1', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'The Wheel', note: 'Drive Abigail and Jack to Strawberry.', missable: false },
+        { id: 'ep-st2', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Simple Pleasures', note: 'Do ranch chores at Pronghorn Ranch.', missable: false },
+        { id: 'ep-st3', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Farming, for Beginners', note: 'Fix fences and break horses.', missable: false },
+        { id: 'ep-st4', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Fatherhood, for Beginners', note: 'Teach Jack how to ride.', missable: false },
+        { id: 'ep-st5', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Old Habits', note: 'Defend Pronghorn Ranch from the Laramie gang.', missable: false },
+        { id: 'ep-st6', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Jim Milton Rides, Again?', note: 'Assault Hanging Dog Ranch.', missable: false },
+        { id: 'ep-st7', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Motherhood', note: 'Collect the package in Strawberry with Jack.', missable: false },
+        { id: 'ep-st8', chapter: 'epilogue', category: 'Epilogue Part 1', title: 'Gainful Employment', note: 'Meet Sadie Adler in Valentine.', missable: false },
+        { id: 'ep-st9', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'Bare Knuckle Friendships', note: 'Reunite with Uncle and Charles in Saint Denis.', missable: false },
+        { id: 'ep-st10', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'Home of the Gentry?', note: 'Secure a bank loan in Blackwater.', missable: false },
+        { id: 'ep-st11', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'A New Jerusalem', note: 'Build the house at Beecher\'s Hope.', missable: false },
+        { id: 'ep-st12', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'A Really Big Bastard', note: 'Bounty hunt with Sadie in Tall Trees.', missable: false },
+        { id: 'ep-st13', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'Trying Again', note: 'Go fishing with Jack near Aurora Basin.', missable: false },
+        { id: 'ep-st14', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'A New Future Imagined', note: 'Take Abigail to Blackwater.', missable: false },
+        { id: 'ep-st15', chapter: 'epilogue', category: 'Epilogue Part 2', title: 'American Venom', note: 'Ride to Mount Hagen with Sadie and Charles.', missable: false },
+
+        // Global Challenges
+        { id: 'gl-ch1', chapter: 'global', category: 'Challenges', title: 'Bandit (Ranks 1-10)', note: 'Rob townsfolk, coaches, stores, horses, and trains.', missable: false, subKey: 'bandit' },
+        { id: 'gl-ch2', chapter: 'global', category: 'Challenges', title: 'Explorer (Ranks 1-10)', note: 'Find treasure maps and recover buried treasures.', missable: false, subKey: 'explorer' },
+        { id: 'gl-ch3', chapter: 'global', category: 'Challenges', title: 'Gambler (Ranks 1-10)', note: 'Five Finger Fillet, Blackjack, Dominoes, and Poker.', missable: false, subKey: 'gambler' },
+        { id: 'gl-ch4', chapter: 'global', category: 'Challenges', title: 'Herbalist (Ranks 1-10)', note: 'Pick, craft, and collect all 43 herb species.', missable: false, subKey: 'herbalist' },
+        { id: 'gl-ch5', chapter: 'global', category: 'Challenges', title: 'Horseman (Ranks 1-10)', note: 'Timed rides, dragging enemies, and breaking wild horses.', missable: false, subKey: 'horseman' },
+        { id: 'gl-ch6', chapter: 'global', category: 'Challenges', title: 'Master Hunter (Ranks 1-10)', note: 'Skin, track, lure, and hunt Legendary Panther Giaguaro.', missable: false, subKey: 'master_hunter' },
+        { id: 'gl-ch7', chapter: 'global', category: 'Challenges', title: 'Sharpshooter (Ranks 1-10)', note: 'Long-range shots, disarming enemies, and Dead Eye kills.', missable: false, subKey: 'sharpshooter' },
+        { id: 'gl-ch8', chapter: 'global', category: 'Challenges', title: 'Survivalist (Ranks 1-10)', note: 'Fishing, crafting arrows/tonics, and animal hunting.', missable: false, subKey: 'survivalist' },
+        { id: 'gl-ch9', chapter: 'global', category: 'Challenges', title: 'Weapons Expert (Ranks 1-10)', note: 'Knife, tomahawk, throwing knife, bow, and dynamite kills.', missable: false, subKey: 'weapons_expert' },
+
+        // Global Collectibles
+        { id: 'gl-co1', chapter: 'global', category: 'Collectibles', title: 'Find All 30 Dinosaur Bones', note: 'Mail locations to Deborah MacGuinness.', missable: false, subKey: 'dino_bones' },
+        { id: 'gl-co2', chapter: 'global', category: 'Collectibles', title: 'Discover All 20 Dreamcatchers', note: 'Reward: Ancient Arrowhead in Elysian Pool cave.', missable: false, subKey: 'dreamcatchers' },
+        { id: 'gl-co3', chapter: 'global', category: 'Collectibles', title: 'Find All 10 Rock Carvings', note: 'Started via Geology for Beginners near Strawberry.', missable: false, subKey: 'rock_carvings' },
+        { id: 'gl-co4', chapter: 'global', category: 'Collectibles', title: 'Send 1 Full Set of Cigarette Cards', note: '12 cards in any single set (144 total cards in world).', missable: false, subKey: 'cigarette_cards' },
+        { id: 'gl-co5', chapter: 'global', category: 'Collectibles', title: 'Complete All 5 Exotic Requests', note: 'Plumes & Orchids for Algernon Wasp in Saint Denis.', missable: false, subKey: 'exotics' },
+        { id: 'gl-co6', chapter: 'global', category: 'Collectibles', title: 'Complete All 5 Hunting Requests', note: 'Posters at train stations (A Better World, A New Friend).', missable: false, subKey: 'hunting_requests' },
+        { id: 'gl-co7', chapter: 'global', category: 'Collectibles', title: 'Hunt Legendary Animals', note: 'Track all 16 Legendary Animals in Story Mode (5 required for 100%).', missable: false, subKey: 'legendary_animals' },
+        { id: 'gl-co8', chapter: 'global', category: 'Collectibles', title: 'Catch All 13 Legendary Fish', note: 'Mail to Jeremy Gill for A Fisher of Fish.', missable: false, subKey: 'legendary_fish' },
+        { id: 'gl-co9', chapter: 'global', category: 'Collectibles', title: 'Points of Interest & Treasure Hunt', note: 'Inspect 10 key Points of Interest across the frontier.', missable: false, subKey: 'points_of_interest' },
+
+        // Global Compendium
+        { id: 'gl-cp1', chapter: 'global', category: 'Compendium', title: 'Discover 50 Animals', note: 'Official in-game 100% requirement (tap to check all 50).', missable: false, compendiumKey: 'animals' },
+        { id: 'gl-cp2', chapter: 'global', category: 'Compendium', title: 'Discover 48 Weapons', note: 'Official in-game 100% requirement (tap to check all 48).', missable: false, compendiumKey: 'weapons' },
+        { id: 'gl-cp3', chapter: 'global', category: 'Compendium', title: 'Catch 10 Fish Species', note: 'Official in-game 100% requirement (tap to check all 10).', missable: false, compendiumKey: 'fish' },
+        { id: 'gl-cp4', chapter: 'global', category: 'Compendium', title: 'Collect 20 Plants', note: 'Official in-game 100% requirement (tap to check all 20).', missable: false, compendiumKey: 'plants' },
+        { id: 'gl-cp5', chapter: 'global', category: 'Compendium', title: 'Discover 10 Equipment, 6 Gangs & 10 Horses', note: 'Tap to track Equipment (10), Gangs (6) & Horses (10).', missable: false, compendiumGroup: ['equipment', 'gangs', 'horses'] },
+
+        // Global Misc
+        { id: 'gl-ms1', chapter: 'global', category: 'Misc', title: 'Clear All 6 Gang Hideouts', note: 'Hanging Dog, Shady Belle, Beaver Hollow, Six Point, Fort Mercer, Thieves Landing.', missable: false, subKey: 'hideouts' },
+        { id: 'gl-ms2', chapter: 'global', category: 'Misc', title: 'Discover 5 Shacks & 1 Ambush', note: 'Explore remote cabins and survive a gang ambush.', missable: false, subGroup: ['shacks', 'ambushes'] },
+        { id: 'gl-ms3', chapter: 'global', category: 'Misc', title: 'Complete 5 Bounty Hunter Missions', note: 'From sheriff offices across the map.', missable: false, subKey: 'bounties' },
+        { id: 'gl-ms4', chapter: 'global', category: 'Misc', title: 'Strangers (10) & Random Encounters (25)', note: 'Required Stranger Missions & frontier encounters.', missable: false, subGroup: ['stranger_missions', 'random_encounters'] },
+        { id: 'gl-ms5', chapter: 'global', category: 'Misc', title: 'Play All 4 Table Games', note: 'Blackjack, Dominoes, Five Finger Fillet, and Poker.', missable: false, subKey: 'table_games' },
+        { id: 'gl-ms6', chapter: 'global', category: 'Misc', title: 'Bath, Show & All 9 Grave Sites', note: 'Take a bath, watch a show/theater & visit all 9 graves.', missable: false, subGroup: ['graves', 'leisure'] },
+        { id: 'gl-ms7', chapter: 'global', category: 'Misc', title: 'Complete 4 Robberies & Craft 6 Recipes', note: 'Coach, Home, Shop, Train robbery + 1 recipe per category.', missable: false, subGroup: ['robberies', 'recipes'] }
+      ];
+
+      // =========================================================================
+      // COMPENDIUM, CHALLENGES, COLLECTIBLES & MISC SUB-CHECKLISTS
+      // =========================================================================
+      const COMPENDIUM_SUBLISTS = {
+        animals: {
+          title: 'Discover 50 Animals',
+          requiredCount: 50,
+          items: [
+            'American Alligator',
+            'American Badger',
+            'American Beaver',
+            'American Black Bear',
+            'American Bison',
+            'American Muskrat',
+            'American Red Fox',
+            'American Robin',
+            'Armadillo',
+            'Bald Eagle',
+            'Banded Gila Monster',
+            'Bay Rex',
+            'Belted Kingfisher',
+            'Big Horn Ram',
+            'Black-Tailed Jackrabbit',
+            'Blue Jay',
+            'Boar',
+            'Brahman Bull',
+            'Bullfrog',
+            'California Valley Quail',
+            'Canada Goose',
+            'Carolina Parakeet',
+            'Cedar Waxwing',
+            'Collared Peccary',
+            'Cougar',
+            'Coyote',
+            'Crab',
+            'Crow',
+            'Desert Iguana',
+            'Dominique Rooster',
+            'Duck',
+            'Eastern Wild Turkey',
+            'Elk',
+            'Ferruginous Hawk',
+            'Florida Panther',
+            'Goat',
+            'Golden Eagle',
+            'Gray Squirrel',
+            'Gray Wolf',
+            'Greater Prairie Chicken',
+            'Heron',
+            'Iguana',
+            'Jackrabbit',
+            'Loon',
+            'Mallard Duck',
+            'Moose',
+            'Opossum',
+            'Owl',
+            'Ox',
+            'Peccary Pig'
+          ]
+        },
+        weapons: {
+          title: 'Discover 48 Weapons',
+          requiredCount: 48,
+          items: [
+            'Cattleman Revolver',
+            'Double-Action Revolver',
+            'Schofield Revolver',
+            'Volcanic Pistol',
+            'Semi-Auto Pistol',
+            'Mauser Pistol',
+            'Varmint Rifle',
+            'Springfield Rifle',
+            'Bolt-Action Rifle',
+            'Carcano Rifle',
+            'Rolling Block Rifle',
+            'Carbine Repeater',
+            'Lancaster Repeater',
+            'Litchfield Repeater',
+            'Double-Barrel Shotgun',
+            'Pump-Action Shotgun',
+            'Semi-Auto Shotgun',
+            'Sawed-Off Shotgun',
+            'Repeating Shotgun',
+            'Bow',
+            'Hunting Knife',
+            'Jawbone Knife',
+            'Civil War Knife',
+            'Antler Knife',
+            'Viking Hatchet',
+            'Hunter Hatchet',
+            'Cleaver',
+            'Tomahawk',
+            'Homing Tomahawk',
+            'Ancient Tomahawk',
+            'Throwing Knife',
+            'Poison Throwing Knife',
+            'Fire Bottle',
+            'Volatile Fire Bottle',
+            'Dynamite',
+            'Volatile Dynamite',
+            'Lasso',
+            'Reinforced Lasso',
+            'Rare Rolling Block Rifle',
+            'Rare Shotgun',
+            'Midnight\'s Pistol',
+            'Flaco\'s Revolver',
+            'Granger\'s Revolver',
+            'Calloway\'s Revolver',
+            'Micah\'s Revolver',
+            'Otis Miller\'s Revolver',
+            'High Roller Revolver',
+            'Evans Repeater'
+          ]
+        },
+        fish: {
+          title: 'Catch 10 Fish Species',
+          requiredCount: 10,
+          items: [
+            'Bluegill',
+            'Bullhead Catfish',
+            'Chain Pickerel',
+            'Channel Catfish',
+            'Lake Sturgeon',
+            'Largemouth Bass',
+            'Longnose Gar',
+            'Muskie',
+            'Northern Pike',
+            'Perch'
+          ]
+        },
+        plants: {
+          title: 'Collect 20 Plants',
+          requiredCount: 20,
+          items: [
+            'Alaska Ginseng',
+            'American Ginseng',
+            'Bay Bolete',
+            'Burdock Root',
+            'Chanterelle',
+            'Common Bulrush',
+            'Creeping Thyme',
+            'Desert Sage',
+            'English Mace',
+            'Evergreen Huckleberry',
+            'Golden Currant',
+            'Hummingbird Sage',
+            'Indian Tobacco',
+            'Milkweed',
+            'Oleander Sage',
+            'Oregano',
+            'Parasol Mushroom',
+            'Prairie Poppy',
+            'Rams Head',
+            'Red Raspberry'
+          ]
+        },
+        equipment: {
+          title: 'Discover 10 Equipment',
+          requiredCount: 10,
+          items: [
+            'Binoculars',
+            'Camera',
+            'Fishing Rod',
+            'Lantern',
+            'Miner\'s Hat',
+            'Pocket Watch',
+            'Sun Hat',
+            'Viking Helmet',
+            'Pirate Tricorne Hat',
+            'Nevada Hat'
+          ]
+        },
+        gangs: {
+          title: 'Discover 6 Gangs',
+          requiredCount: 6,
+          items: [
+            'Van der Linde Gang',
+            'O\'Driscoll Boys',
+            'Lemoyne Raiders',
+            'Murfree Brood',
+            'Skinner Brothers',
+            'Del Lobo Gang'
+          ]
+        },
+        horses: {
+          title: 'Discover 10 Horses',
+          requiredCount: 10,
+          items: [
+            'American Paint',
+            'American Standardbred',
+            'Appaloosa',
+            'Arabian',
+            'Ardennes',
+            'Belgian',
+            'Dutch Warmblood',
+            'Hungarian Halfbred',
+            'Kentucky Saddler',
+            'Morgan'
+          ]
+        },
+        bandit: {
+          title: 'Bandit (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Hold up 5 townsfolk',
+            'Rank 2: Rob any 2 coaches or return stolen coaches to Fence',
+            'Rank 3: Rob the cash register in any 4 shops in one day',
+            'Rank 4: Rob any 3 coaches or return stolen coaches in one day',
+            'Rank 5: Amass a $250 bounty in one state',
+            'Rank 6: Steal 5 horses and sell them to the Horse Fence',
+            'Rank 7: Rob $50 worth of cash and valuables from townsfolk',
+            'Rank 8: Steal 7 wagons and sell them to the Fence at Emerald Ranch',
+            'Rank 9: Hogtie someone and leave them on the railroad tracks 3 times',
+            'Rank 10: Complete 5 train robberies without dying or being caught'
+          ]
+        },
+        explorer: {
+          title: 'Explorer (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Find a treasure map',
+            'Rank 2: Find a treasure',
+            'Rank 3: Find a treasure',
+            'Rank 4: Find a treasure',
+            'Rank 5: Find a treasure',
+            'Rank 6: Find a treasure',
+            'Rank 7: Find a treasure',
+            'Rank 8: Find a treasure',
+            'Rank 9: Find a treasure',
+            'Rank 10: Find a treasure'
+          ]
+        },
+        gambler: {
+          title: 'Gambler (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Win 5 hands of Poker',
+            'Rank 2: Double down and win 5 hands in Blackjack',
+            'Rank 3: Win 3 games of Five Finger Fillet',
+            'Rank 4: Bust one Poker location out (Flatneck, Saint Denis, Valentine)',
+            'Rank 5: Win 3 rounds of Dominoes without drawing tiles',
+            'Rank 6: Beat the dealer in Blackjack at two locations',
+            'Rank 7: Beat the Five Finger Fillet player in every location',
+            'Rank 8: Win 3 hands of Blackjack with 3 hits or more',
+            'Rank 9: Win 3 games of Dominoes in a row',
+            'Rank 10: Win 3 hands of Poker in a row'
+          ]
+        },
+        herbalist: {
+          title: 'Herbalist (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Pick 6 Yarrow',
+            'Rank 2: Pick and eat 4 species of berry',
+            'Rank 3: Craft 7 items using Sage as an ingredient',
+            'Rank 4: Pick 5 mushrooms and feed them to your horse',
+            'Rank 5: Craft 9 items using Indian Tobacco as an ingredient',
+            'Rank 6: Pick 15 different species of herb',
+            'Rank 7: Craft and use 5 Special Miracle Tonics',
+            'Rank 8: Use Oleander to craft 6 poison weapons',
+            'Rank 9: Pick one of each species of herb (all 43)',
+            'Rank 10: Season and cook all 11 types of meat'
+          ]
+        },
+        horseman: {
+          title: 'Horseman (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Kill 5 rabbits from horseback',
+            'Rank 2: Jump over 3 obstacles in 15 seconds',
+            'Rank 3: Ride from Valentine to Rhodes in under 5 minutes',
+            'Rank 4: While mounted, drag a victim 3,300 feet using your lasso',
+            'Rank 5: Trample 5 animals while on horseback',
+            'Rank 6: Ride from Strawberry to Saint Denis in under 9 minutes',
+            'Rank 7: Kill 7 enemies from horseback without dismounting',
+            'Rank 8: Kill 9 predators from horseback',
+            'Rank 9: Ride from Van Horn to Blackwater in under 17 minutes',
+            'Rank 10: Break every wild horse breed'
+          ]
+        },
+        master_hunter: {
+          title: 'Master Hunter (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Skin 3 deer',
+            'Rank 2: Collect 3 perfect-quality rabbit pelts',
+            'Rank 3: Track 10 different animal species using binoculars',
+            'Rank 4: Get a clean kill after calling to an animal 5 times',
+            'Rank 5: Skin 3 black or grizzly bears',
+            'Rank 6: Kill 5 cougars with your bow and skin them',
+            'Rank 7: Use bait to lure and kill a herbivore and a predator',
+            'Rank 8: Catch 3 fish without using a fishing rod',
+            'Rank 9: Kill an opossum playing dead',
+            'Rank 10: Find and kill the Legendary Panther Giaguaro'
+          ]
+        },
+        sharpshooter: {
+          title: 'Sharpshooter (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Kill 3 flying birds',
+            'Rank 2: Kill 2 different animal species in the same Dead Eye use',
+            'Rank 3: Kill 5 flying birds while on a moving train',
+            'Rank 4: Kill someone at least 80 feet away with a thrown tomahawk',
+            'Rank 5: Kill 6 animals without switching or reloading your weapon',
+            'Rank 6: Kill someone at least 660 feet away with a long-scoped rifle',
+            'Rank 7: Get 7 headshots in a row',
+            'Rank 8: Disarm 3 enemies without reloading or switching your weapon',
+            'Rank 9: Shoot 3 people\'s hats off in the same Dead Eye use',
+            'Rank 10: Kill 3 flying birds with 3 consecutive long-scoped rifle shots'
+          ]
+        },
+        survivalist: {
+          title: 'Survivalist (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Catch 3 Bluegill fish',
+            'Rank 2: Hand 5 animals in to Pearson or the Trapper',
+            'Rank 3: Kill 5 animals using the Varmint Rifle',
+            'Rank 4: Craft dynamite, fire, improved, poison & small game arrows',
+            'Rank 5: Catch a fish in the Bayou from a riverboat and standing on tracks',
+            'Rank 6: Kill a scavenging animal while it is feeding on a corpse 5 times',
+            'Rank 7: Kill 8 small game animals with consecutive small game arrow shots',
+            'Rank 8: Craft a Homing Tomahawk, Improved Tomahawk, Volatile Fire Bottle & Volatile Dynamite',
+            'Rank 9: Catch a fish that weighs at least 19 lb',
+            'Rank 10: Catch one of each type of fish throughout the world'
+          ]
+        },
+        weapons_expert: {
+          title: 'Weapons Expert (Ranks 1-10)',
+          requiredCount: 10,
+          items: [
+            'Rank 1: Kill 3 enemies with a knife',
+            'Rank 2: Kill 3 enemies in 10 seconds using only throwing knives',
+            'Rank 3: Kill 3 birds of prey using only a tomahawk',
+            'Rank 4: Kill 10 enemies with a shotgun using crafted ammo',
+            'Rank 5: Kill 5 mounted enemies using 1 throwing knife per kill',
+            'Rank 6: Kill 4 enemies at the same time with a single stick of dynamite',
+            'Rank 7: Kill 4 consecutive enemies by throwing and retrieving the same tomahawk',
+            'Rank 8: Kill 15 enemies using a long-barreled sidearm',
+            'Rank 9: Kill 9 unaware enemies from behind using the bow',
+            'Rank 10: Kill a grizzly bear without taking damage using only throwing knives'
+          ]
+        },
+        dino_bones: {
+          title: 'Dinosaur Bones (30)',
+          requiredCount: 30,
+          items: [
+            'Bone 1: Heartlands (Oil Derrick)',
+            'Bone 2: Heartlands (Dewberry Creek)',
+            'Bone 3: Heartlands (Caliban\'s Seat)',
+            'Bone 4: Heartlands (South of Emerald Station)',
+            'Bone 5: Heartlands (Guthrie Farm)',
+            'Bone 6: Heartlands (Twin Stack Pass)',
+            'Bone 7: Heartlands (Abandoned Oil Well)',
+            'Bone 8: Heartlands (Citadel Rock)',
+            'Bone 9: Grizzlies East (O\'Creagh\'s Run)',
+            'Bone 10: Grizzlies East (North of Moonstone Pond)',
+            'Bone 11: Grizzlies East (Calumet Ravine)',
+            'Bone 12: Grizzlies East (Wapiti Border)',
+            'Bone 13: Grizzlies West (Mount Shann)',
+            'Bone 14: Grizzlies West (Little Creek River)',
+            'Bone 15: Big Valley (Beryl\'s Dream)',
+            'Bone 16: Big Valley (Rocky Slope)',
+            'Bone 17: Big Valley (North of Strawberry)',
+            'Bone 18: Cumberland Forest (Bacchus Station)',
+            'Bone 19: Roanoke Ridge (Kamassa River)',
+            'Bone 20: Roanoke Ridge (Annesburg)',
+            'Bone 21: Roanoke Ridge (Van Horn Ridge)',
+            'Bone 22: Scarlett Meadows (Dewberry)',
+            'Bone 23: New Austin (Rio Bravo Cliff)',
+            'Bone 24: New Austin (Tumbleweed Ridge)',
+            'Bone 25: New Austin (Gaptooth Ridge)',
+            'Bone 26: New Austin (Rathskeller Fork)',
+            'Bone 27: New Austin (Twin Rocks)',
+            'Bone 28: New Austin (Cholla Springs)',
+            'Bone 29: New Austin (Armadillo Overlook)',
+            'Bone 30: New Austin (Hennigan\'s Stead)'
+          ]
+        },
+        dreamcatchers: {
+          title: 'Dreamcatchers (20)',
+          requiredCount: 20,
+          items: [
+            'Dreamcatcher 1: The Heartlands (North of Emerald)',
+            'Dreamcatcher 2: The Heartlands (South of Citadel Rock)',
+            'Dreamcatcher 3: The Heartlands (Near Valentine)',
+            'Dreamcatcher 4: The Heartlands (Caliban\'s Seat)',
+            'Dreamcatcher 5: The Heartlands (Horseshoe Overlook Road)',
+            'Dreamcatcher 6: New Hanover (Larned Sod)',
+            'Dreamcatcher 7: New Hanover (South of Twin Stack)',
+            'Dreamcatcher 8: Scarlett Meadows (Hill Haven Ranch)',
+            'Dreamcatcher 9: Scarlett Meadows (Lonnie\'s Shack)',
+            'Dreamcatcher 10: Bluewater Marsh (West of Lagras)',
+            'Dreamcatcher 11: Grizzlies East (O\'Creagh\'s Run)',
+            'Dreamcatcher 12: Grizzlies East (Cotorra Springs)',
+            'Dreamcatcher 13: Grizzlies East (The Loft)',
+            'Dreamcatcher 14: Grizzlies East (Three Sisters)',
+            'Dreamcatcher 15: Roanoke Ridge (Annesburg North)',
+            'Dreamcatcher 16: Roanoke Ridge (Butcher Creek)',
+            'Dreamcatcher 17: Roanoke Ridge (Elysian Pool)',
+            'Dreamcatcher 18: Roanoke Ridge (Deer Cottage)',
+            'Dreamcatcher 19: Big Valley (South of Diablo Ridge)',
+            'Dreamcatcher 20: Big Valley (West of Bard\'s Crossing)'
+          ]
+        },
+        rock_carvings: {
+          title: 'Rock Carvings (10)',
+          requiredCount: 10,
+          items: [
+            'Carving 1: Owanjila Lake Shore',
+            'Carving 2: Mount Shann Ridge',
+            'Carving 3: Mount Hagen West',
+            'Carving 4: Whinyard Strait',
+            'Carving 5: Cumberland Forest (Dakota River)',
+            'Carving 6: Bacchus Station',
+            'Carving 7: Elysian Pool Overlook',
+            'Carving 8: Deer Cottage Cliff',
+            'Carving 9: Moonstone Pond',
+            'Carving 10: Heartlands Bluff'
+          ]
+        },
+        cigarette_cards: {
+          title: 'Cigarette Card Sets (12)',
+          requiredCount: 12,
+          items: [
+            'Famous Gunslingers & Outlaws (12 cards)',
+            'Stars of the Stage (12 cards)',
+            'Marvels of Travel & Locomotion (12 cards)',
+            'World\'s Champions (12 cards)',
+            'Gems of Beauty (12 cards)',
+            'Flora of North America (12 cards)',
+            'Fauna of North America (12 cards)',
+            'Vistas of America (12 cards)',
+            'Artists, Painters, Writers & Poets (12 cards)',
+            'Prominent Americans (12 cards)',
+            'Breeds of Horses (12 cards)',
+            'Amazing Inventions (12 cards)'
+          ]
+        },
+        exotics: {
+          title: 'Exotic Requests (5)',
+          requiredCount: 5,
+          items: [
+            'Request 1: Little, Reddish & Snowy Egret Plumes + Lady of the Night Orchids',
+            'Request 2: Heron Plumes + Lady Slipper & Moccasin Flower Orchids',
+            'Request 3: Gator Eggs + Acuna\'s Star, Cigar & Ghost Orchids',
+            'Request 4: Spoonbill Plumes + Night Scented, Rat Tail & Spider Orchids',
+            'Request 5: Clamshell, Dragon\'s Mouth, Queen\'s & Sparrow\'s Egg Orchids'
+          ]
+        },
+        hunting_requests: {
+          title: 'Hunting Requests (5 Posters)',
+          requiredCount: 5,
+          items: [
+            'Poster 1: Perfect Rabbit & Squirrel',
+            'Poster 2: Perfect Cardinal, Rat & Woodpecker',
+            'Poster 3: Perfect Chipmunk, Opossum, Oriole & Robin',
+            'Poster 4: Perfect Songbird, Sparrow, Toad, Bullfrog & Skunk',
+            'Poster 5: Perfect Cedar Waxwing, Bat, Blue Jay, Crow & Beaver'
+          ]
+        },
+        legendary_animals: {
+          title: 'Legendary Animals (16)',
+          requiredCount: 16,
+          items: [
+            'Legendary Bharati Grizzly Bear',
+            'Legendary Beaver',
+            'Legendary Bighorn Ram',
+            'Legendary Boar',
+            'Legendary Buck',
+            'Legendary Bull Gator',
+            'Legendary Cougar',
+            'Legendary Coyote',
+            'Legendary Elk',
+            'Legendary Fox',
+            'Legendary Moose',
+            'Legendary Panther Giaguaro',
+            'Legendary Pronghorn',
+            'Legendary Tatanka Bison',
+            'Legendary White Bison',
+            'Legendary Wolf'
+          ]
+        },
+        legendary_fish: {
+          title: 'Legendary Fish (13)',
+          requiredCount: 13,
+          items: [
+            'Legendary Bluegill',
+            'Legendary Bullhead Catfish',
+            'Legendary Chain Pickerel',
+            'Legendary Largemouth Bass',
+            'Legendary Longnose Gar',
+            'Legendary Muskie',
+            'Legendary Perch',
+            'Legendary Redfin Pickerel',
+            'Legendary Rock Bass',
+            'Legendary Smallmouth Bass',
+            'Legendary Sockeye Salmon',
+            'Legendary Steelhead Trout',
+            'Legendary Sturgeon'
+          ]
+        },
+        points_of_interest: {
+          title: 'Points of Interest (10)',
+          requiredCount: 10,
+          items: [
+            'Giant Remains (Mount Shann)',
+            'Mysterious Hill Home (Grizzlies East)',
+            'Pagan Ritual (Big Valley)',
+            'Faces in Trees (Owanjila)',
+            'Obelisk (West of Owanjila)',
+            'Viking Tomb (Roanoke Ridge)',
+            'Strange Statues (Ambarino)',
+            'Abandoned Church (Bolger Glade)',
+            'Old Tomb (Scarlett Meadows)',
+            'Mammoth Bones (Spider Gorge)'
+          ]
+        },
+        hideouts: {
+          title: 'Gang Hideouts (6)',
+          requiredCount: 6,
+          items: [
+            'Six Point Cabin (O\'Driscolls)',
+            'Hanging Dog Ranch (O\'Driscolls / Laramie)',
+            'Shady Belle (Lemoyne Raiders)',
+            'Beaver Hollow (Murfree Brood)',
+            'Fort Mercer (Del Lobo)',
+            'Thieves Landing (Del Lobo)'
+          ]
+        },
+        shacks: {
+          title: 'Shacks (5)',
+          requiredCount: 5,
+          items: [
+            'Shack 1: Aberdeen Pig Farm',
+            'Shack 2: Vetter\'s Echo',
+            'Shack 3: Larned Sod',
+            'Shack 4: Osman Grove',
+            'Shack 5: Pleasance / Hani\'s Bethel'
+          ]
+        },
+        ambushes: {
+          title: 'Gang Ambush (1)',
+          requiredCount: 1,
+          items: [
+            'Survive 1 Gang Ambush (O\'Driscolls, Raiders, Murfree, or Skinners)'
+          ]
+        },
+        bounties: {
+          title: 'Bounty Hunter Missions (5)',
+          requiredCount: 5,
+          items: [
+            'Bounty 1: Benedict Allbright (Valentine)',
+            'Bounty 2: Ellie Anne Swan (Valentine)',
+            'Bounty 3: Joshua Brown (Strawberry)',
+            'Bounty 4: Mark Johnson (Rhodes)',
+            'Bounty 5: Lindsey Wofford (Saint Denis)'
+          ]
+        },
+        stranger_missions: {
+          title: 'Stranger Missions (10 Required)',
+          requiredCount: 10,
+          items: [
+            'The Noblest of Men, and a Woman',
+            'A Fisher of Fish',
+            'All That Glitters',
+            'Geology for Beginners',
+            'A Test of Faith',
+            'Smoking and Other Hobbies',
+            'He\'s British, of Course',
+            'Duchesses and Other Animals',
+            'The Artist\'s Way',
+            'The Veteran / American Inferno'
+          ]
+        },
+        random_encounters: {
+          title: 'Random Encounters (25)',
+          requiredCount: 25,
+          items: [
+            'Encounter 1: Snake Bite Victim',
+            'Encounter 2: Bear Trap Hunter',
+            'Encounter 3: Prisoner in Wagon',
+            'Encounter 4: Escaped Convict (Chain)',
+            'Encounter 5: Stranded Woman (Horse)',
+            'Encounter 6: Stagecoach Robbery',
+            'Encounter 7: Kidnapped Woman on Horse',
+            'Encounter 8: Lemoyne Raiders Execution',
+            'Encounter 9: O\'Driscoll Camp',
+            'Encounter 10: Murfree Brood Camp',
+            'Encounter 11: Blind Man Cassidy',
+            'Encounter 12: Mad Preacher',
+            'Encounter 13: Eugenics Supporter',
+            'Encounter 14: Pickpocket in Saint Denis',
+            'Encounter 15: Street Urchin Ambush',
+            'Encounter 16: Lost Traveler',
+            'Encounter 17: Shooting Contest',
+            'Encounter 18: Horse Race Challenge',
+            'Encounter 19: Mexican Sharpshooter',
+            'Encounter 20: Poisoned Well / Sick Traveler',
+            'Encounter 21: KKK Gathering',
+            'Encounter 22: Moonshiner Request',
+            'Encounter 23: Treasure Hunter Map Seller',
+            'Encounter 24: Duel in Town',
+            'Encounter 25: Night Folk Ambush'
+          ]
+        },
+        graves: {
+          title: 'Grave Sites (9)',
+          requiredCount: 9,
+          items: [
+            'Davey Callander (Colter)',
+            'Jenny Kirk (Colter)',
+            'Sean MacGuire (Clemens Point)',
+            'Kieran Duffy (Shady Belle)',
+            'Hosea Matthews (Saint Denis)',
+            'Lenny Summers (Saint Denis)',
+            'Eagle Flies (Donner Falls)',
+            'Susan Grimshaw (Beaver Hollow)',
+            'Arthur Morgan (Grizzlies East)'
+          ]
+        },
+        table_games: {
+          title: 'Table Games (4)',
+          requiredCount: 4,
+          items: [
+            'Blackjack',
+            'Dominoes',
+            'Five Finger Fillet',
+            'Poker'
+          ]
+        },
+        leisure: {
+          title: 'Bath, Show & Theater',
+          requiredCount: 3,
+          items: [
+            'Take a Bath',
+            'Watch a Show (Tent / Magic Lantern)',
+            'Visit a Theater (Saint Denis / Blackwater)'
+          ]
+        },
+        robberies: {
+          title: 'Robberies (4 Types)',
+          requiredCount: 4,
+          items: [
+            'Coach Robbery',
+            'Home Robbery',
+            'Shop Robbery',
+            'Train Robbery'
+          ]
+        },
+        recipes: {
+          title: 'Recipe Crafting (6 Categories)',
+          requiredCount: 6,
+          items: [
+            'Crafting Recipe (Ammo)',
+            'Crafting Recipe (Arrow)',
+            'Crafting Recipe (Cooking)',
+            'Crafting Recipe (Horse Care)',
+            'Crafting Recipe (Hunting / Bait)',
+            'Crafting Recipe (Tonic)'
+          ]
+        }
+      };
+
+      // =========================================================================
+      // STORAGE KEYS & STATE
+      // =========================================================================
+      const STORAGE_KEY_CHECKED = 'rdr2_tracker_checked_v1';
+      const STORAGE_KEY_PREFS = 'rdr2_tracker_prefs_v1';
+      const STORAGE_KEY_EGG_SEEN = 'rachel_rdr2_100_seen';
+      const STORAGE_KEY_COMPENDIUM = 'rdr2_tracker_compendium_v1';
+      const STORAGE_KEY_SUBCHECKS = 'rdr2_tracker_subchecks_v1';
+
+      const state = {
+        activeTab: 'dashboard',
+        checked: {},
+        compendium: {},
+        activeSublistKeys: null,
+        activeSublistTitle: '',
+        sublistSearch: '',
+        hideCompleted: false,
+        searchQuery: '',
+        openAccordions: {}
+      };
+
+      Object.keys(COMPENDIUM_SUBLISTS).forEach(function (key) {
+        state.compendium[key] = {};
+      });
+
+      // =========================================================================
+      // UTILITY HELPERS
+      // =========================================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        const msg = document.getElementById('toast-message');
+        if (!toast || !msg) return;
+        msg.textContent = message;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      // Reusable in-app confirmation modal state
+      let pendingConfirmCallback = null;
+
+      function openConfirmModal(options) {
+        const modal = document.getElementById('confirm-modal');
+        const titleEl = document.getElementById('confirm-modal-title');
+        const msgEl = document.getElementById('confirm-modal-message');
+        const acceptBtn = document.getElementById('btn-confirm-accept');
+        if (!modal || !titleEl || !msgEl || !acceptBtn) return;
+
+        titleEl.textContent = options.title || 'Are you sure?';
+        msgEl.textContent = options.message || 'Are you sure you want to remove this checkmark?';
+        acceptBtn.textContent = options.confirmLabel || 'Yes, Remove';
+        pendingConfirmCallback = typeof options.onConfirm === 'function' ? options.onConfirm : null;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const modal = document.getElementById('confirm-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        pendingConfirmCallback = null;
+      }
+
+      function getSublistCount(key) {
+        const sub = COMPENDIUM_SUBLISTS[key];
+        if (!sub) return 0;
+        const map = state.compendium[key] || {};
+        return sub.items.filter(function (name) {
+          return !!map[name];
+        }).length;
+      }
+
+      function getItemSublistStatus(item) {
+        if (!item) return null;
+        const singleKey = item.subKey || item.compendiumKey;
+        const groupKeys = item.subGroup || item.compendiumGroup;
+
+        if (singleKey && COMPENDIUM_SUBLISTS[singleKey]) {
+          const sub = COMPENDIUM_SUBLISTS[singleKey];
+          const done = getSublistCount(singleKey);
+          return {
+            keys: [singleKey],
+            done: done,
+            total: sub.requiredCount,
+            complete: done >= sub.requiredCount,
+            badgeText: done + ' / ' + sub.requiredCount
+          };
+        }
+
+        if (Array.isArray(groupKeys) && groupKeys.length > 0) {
+          let done = 0;
+          let total = 0;
+          let allComplete = true;
+          const parts = [];
+          groupKeys.forEach(function (key) {
+            const sub = COMPENDIUM_SUBLISTS[key];
+            if (!sub) return;
+            const kDone = getSublistCount(key);
+            done += kDone;
+            total += sub.requiredCount;
+            if (kDone < sub.requiredCount) allComplete = false;
+            const shortName = key.replace(/_/g, ' ').replace(/\b\w/g, function (c) {
+              return c.toUpperCase();
+            });
+            parts.push(shortName + ' ' + kDone + '/' + sub.requiredCount);
+          });
+          return {
+            keys: groupKeys,
+            done: done,
+            total: total,
+            complete: allComplete,
+            badgeText: parts.join(' • ')
+          };
+        }
+
+        return null;
+      }
+
+      function syncDerivedChecks() {
+        CHECKLIST_ITEMS.forEach(function (item) {
+          const status = getItemSublistStatus(item);
+          if (!status) return;
+          if (status.complete) {
+            state.checked[item.id] = true;
+          } else {
+            delete state.checked[item.id];
+          }
+        });
+      }
+
+      // =========================================================================
+      // PERSISTENCE (SAFE TRY/CATCH + LEGACY MIGRATION)
+      // =========================================================================
+      function loadState() {
+        try {
+          const rawChecked = localStorage.getItem(STORAGE_KEY_CHECKED);
+          if (rawChecked) {
+            const parsed = JSON.parse(rawChecked);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              state.checked = parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to load checked state:', err);
+          state.checked = {};
+        }
+
+        try {
+          const rawSub = localStorage.getItem(STORAGE_KEY_SUBCHECKS);
+          const rawComp = localStorage.getItem(STORAGE_KEY_COMPENDIUM);
+          const sourceText = rawSub || rawComp;
+          if (sourceText) {
+            const parsedSub = JSON.parse(sourceText);
+            if (parsedSub && typeof parsedSub === 'object' && !Array.isArray(parsedSub)) {
+              Object.keys(COMPENDIUM_SUBLISTS).forEach(function (key) {
+                if (parsedSub[key] && typeof parsedSub[key] === 'object' && !Array.isArray(parsedSub[key])) {
+                  state.compendium[key] = parsedSub[key];
+                }
+              });
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to load subchecks state:', err);
+        }
+
+        try {
+          const rawPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+          if (rawPrefs) {
+            const prefs = JSON.parse(rawPrefs);
+            if (prefs && typeof prefs === 'object') {
+              if (typeof prefs.activeTab === 'string') {
+                const exists = CHAPTERS.some(function (c) {
+                  return c.id === prefs.activeTab;
+                });
+                if (exists) state.activeTab = prefs.activeTab;
+              }
+              if (typeof prefs.hideCompleted === 'boolean') {
+                state.hideCompleted = prefs.hideCompleted;
+              }
+              if (prefs.openAccordions && typeof prefs.openAccordions === 'object') {
+                state.openAccordions = prefs.openAccordions;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to load prefs:', err);
+        }
+
+        syncDerivedChecks();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY_CHECKED, JSON.stringify(state.checked));
+          localStorage.setItem(STORAGE_KEY_SUBCHECKS, JSON.stringify(state.compendium));
+          localStorage.setItem(STORAGE_KEY_COMPENDIUM, JSON.stringify(state.compendium));
+          localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+            activeTab: state.activeTab,
+            hideCompleted: state.hideCompleted,
+            openAccordions: state.openAccordions
+          }));
+        } catch (err) {
+          console.warn('Failed to save state:', err);
+        }
+      }
+
+      // =========================================================================
+      // STATS & CELEBRATION EASTER EGG
+      // =========================================================================
+      function getOverallStats() {
+        const total = CHECKLIST_ITEMS.length;
+        let done = 0;
+        let missableLeft = 0;
+        CHECKLIST_ITEMS.forEach(function (item) {
+          if (state.checked[item.id]) {
+            done += 1;
+          } else if (item.missable) {
+            missableLeft += 1;
+          }
+        });
+        const left = total - done;
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { total: total, done: done, left: left, missableLeft: missableLeft, percent: percent };
+      }
+
+      function checkCelebration(stats) {
+        if (stats.total === 0) return;
+        let seen = false;
+        try {
+          seen = localStorage.getItem(STORAGE_KEY_EGG_SEEN) === '1';
+        } catch (err) {
+          seen = false;
+        }
+
+        if (stats.done === stats.total && !seen) {
+          const modal = document.getElementById('celebration-modal');
+          if (modal) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          }
+          try {
+            localStorage.setItem(STORAGE_KEY_EGG_SEEN, '1');
+          } catch (err) {
+            console.warn('Could not save easter egg flag:', err);
+          }
+        } else if (stats.done < stats.total && seen) {
+          try {
+            localStorage.removeItem(STORAGE_KEY_EGG_SEEN);
+          } catch (err) {
+            console.warn('Could not reset easter egg flag:', err);
+          }
+        }
+      }
+
+      // =========================================================================
+      // RENDERING
+      // =========================================================================
+      function renderTabs() {
+        const nav = document.getElementById('chapter-tabs');
+        if (!nav) return;
+        nav.innerHTML = CHAPTERS.map(function (ch) {
+          const active = state.activeTab === ch.id;
+          const classes = active
+            ? 'bg-amberGold text-obsidian border-amberGold font-bold'
+            : 'bg-surface text-mutedSand border-borderDark hover:border-amberGold/50 hover:text-parchment font-medium';
+          return (
+            '<button type="button" data-tab="' + escapeHtml(ch.id) + '" ' +
+            'class="px-3 py-1.5 rounded-full border text-xs whitespace-nowrap transition-colors shrink-0 ' + classes + '">' +
+            escapeHtml(ch.label) +
+            '</button>'
+          );
+        }).join('');
+
+        nav.querySelectorAll('button[data-tab]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = btn.getAttribute('data-tab');
+            state.searchQuery = '';
+            const searchInput = document.getElementById('chapter-search-input');
+            if (searchInput) searchInput.value = '';
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderDashboard() {
+        const stats = getOverallStats();
+
+        const headerPct = document.getElementById('header-percent-text');
+        if (headerPct) headerPct.textContent = stats.percent + '%';
+
+        const dashPct = document.getElementById('dashboard-percent');
+        if (dashPct) dashPct.textContent = stats.percent + '%';
+
+        const ring = document.getElementById('dashboard-ring');
+        if (ring) {
+          const circumference = 2 * Math.PI * 50;
+          const offset = circumference - (stats.percent / 100) * circumference;
+          ring.style.strokeDasharray = String(circumference);
+          ring.style.strokeDashoffset = String(offset);
+        }
+
+        const statDone = document.getElementById('stat-done');
+        const statLeft = document.getElementById('stat-left');
+        const statMiss = document.getElementById('stat-missable');
+        if (statDone) statDone.textContent = String(stats.done);
+        if (statLeft) statLeft.textContent = String(stats.left);
+        if (statMiss) statMiss.textContent = String(stats.missableLeft);
+
+        // Chapter Readiness Cards
+        const grid = document.getElementById('chapter-readiness-grid');
+        if (grid) {
+          const playableChapters = CHAPTERS.filter(function (c) {
+            return c.id !== 'dashboard';
+          });
+          grid.innerHTML = playableChapters.map(function (ch) {
+            const items = CHECKLIST_ITEMS.filter(function (i) {
+              return i.chapter === ch.id;
+            });
+            const total = items.length;
+            const done = items.filter(function (i) {
+              return !!state.checked[i.id];
+            }).length;
+            const missLeft = items.filter(function (i) {
+              return i.missable && !state.checked[i.id];
+            }).length;
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+            return (
+              '<button type="button" data-jump-chapter="' + escapeHtml(ch.id) + '" ' +
+              'class="text-left rounded-2xl bg-surface border border-borderDark hover:border-amberGold/60 p-3.5 transition-all">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="font-western text-sm font-bold text-parchment truncate">' + escapeHtml(ch.title) + '</span>' +
+                  '<span class="text-xs font-bold text-amberGlow shrink-0">' + pct + '%</span>' +
+                '</div>' +
+                '<div class="w-full h-1.5 rounded-full bg-obsidian border border-borderDark overflow-hidden mt-2.5">' +
+                  '<div class="h-full bg-amberGold transition-all duration-300" style="width:' + pct + '%"></div>' +
+                '</div>' +
+                '<div class="flex items-center justify-between mt-2 text-[11px] text-mutedSand">' +
+                  '<span>' + done + ' / ' + total + ' done</span>' +
+                  (missLeft > 0
+                    ? '<span class="text-rustRed font-semibold">' + missLeft + ' missable left</span>'
+                    : '<span class="text-amberGold/80">' + (done === total && total > 0 ? 'Complete' : 'Clear') + '</span>') +
+                '</div>' +
+              '</button>'
+            );
+          }).join('');
+
+          grid.querySelectorAll('button[data-jump-chapter]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.activeTab = btn.getAttribute('data-jump-chapter');
+              saveState();
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+          });
+        }
+
+        // Category Breakdown Bars
+        const catContainer = document.getElementById('category-breakdown-list');
+        if (catContainer) {
+          const catMap = {};
+          CHECKLIST_ITEMS.forEach(function (item) {
+            if (!catMap[item.category]) {
+              catMap[item.category] = { done: 0, total: 0 };
+            }
+            catMap[item.category].total += 1;
+            if (state.checked[item.id]) {
+              catMap[item.category].done += 1;
+            }
+          });
+
+          catContainer.innerHTML = Object.keys(catMap).map(function (cat) {
+            const entry = catMap[cat];
+            const pct = entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : 0;
+            return (
+              '<div>' +
+                '<div class="flex items-center justify-between text-xs mb-1">' +
+                  '<span class="font-medium text-parchment">' + escapeHtml(cat) + '</span>' +
+                  '<span class="text-mutedSand">' + entry.done + ' / ' + entry.total + ' (' + pct + '%)</span>' +
+                '</div>' +
+                '<div class="w-full h-2 rounded-full bg-obsidian border border-borderDark overflow-hidden">' +
+                  '<div class="h-full bg-amberGold transition-all duration-300" style="width:' + pct + '%"></div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+        }
+
+        checkCelebration(stats);
+      }
+
+      function renderChapterView() {
+        const chapterMeta = CHAPTERS.find(function (c) {
+          return c.id === state.activeTab;
+        });
+        if (!chapterMeta) return;
+
+        const allChapterItems = CHECKLIST_ITEMS.filter(function (i) {
+          return i.chapter === chapterMeta.id;
+        });
+        const total = allChapterItems.length;
+        const done = allChapterItems.filter(function (i) {
+          return !!state.checked[i.id];
+        }).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('chapter-view-title').textContent = chapterMeta.title;
+        document.getElementById('chapter-view-subtitle').textContent = done + ' of ' + total + ' completed';
+        document.getElementById('chapter-view-badge').textContent = pct + '%';
+        document.getElementById('chapter-view-bar').style.width = pct + '%';
+
+        const headerPct = document.getElementById('header-percent-text');
+        if (headerPct) headerPct.textContent = getOverallStats().percent + '%';
+
+        const hideBtn = document.getElementById('btn-hide-done');
+        if (hideBtn) {
+          hideBtn.className = state.hideCompleted
+            ? 'px-3.5 py-2.5 rounded-xl bg-amberGold/20 border border-amberGold/60 text-xs font-semibold text-amberGlow whitespace-nowrap transition-colors'
+            : 'px-3.5 py-2.5 rounded-xl bg-surface border border-borderDark text-xs font-semibold text-mutedSand whitespace-nowrap transition-colors';
+          hideBtn.textContent = state.hideCompleted ? 'Showing Left' : 'Hide Done';
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = allChapterItems.filter(function (item) {
+          if (state.hideCompleted && state.checked[item.id]) return false;
+          if (!q) return true;
+          return (
+            item.title.toLowerCase().includes(q) ||
+            (item.note && item.note.toLowerCase().includes(q)) ||
+            item.category.toLowerCase().includes(q)
+          );
+        });
+
+        const container = document.getElementById('chapter-accordions');
+        if (!container) return;
+
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-2xl bg-surface border border-borderDark p-6 text-center">' +
+              '<p class="text-sm font-semibold text-parchment">' + (q ? 'No matching items found.' : 'All caught up in this chapter!') + '</p>' +
+              '<p class="text-xs text-mutedSand mt-1">' + (state.hideCompleted ? 'Tap "Showing Left" to view completed items.' : 'Try clearing your search.') + '</p>' +
+            '</div>';
+          return;
+        }
+
+        const groups = {};
+        filtered.forEach(function (item) {
+          if (!groups[item.category]) groups[item.category] = [];
+          groups[item.category].push(item);
+        });
+
+        container.innerHTML = Object.keys(groups).map(function (cat) {
+          const catItems = groups[cat];
+          const allInCat = allChapterItems.filter(function (i) {
+            return i.category === cat;
+          });
+          const catDone = allInCat.filter(function (i) {
+            return !!state.checked[i.id];
+          }).length;
+          const accKey = chapterMeta.id + '::' + cat;
+          const isOpen = state.openAccordions[accKey] !== false;
+
+          const rowsHtml = catItems.map(function (item) {
+            const checked = !!state.checked[item.id];
+            const subStatus = getItemSublistStatus(item);
+            const hasSublist = !!subStatus;
+
+            return (
+              '<div class="flex items-start gap-3 p-3 rounded-xl border transition-colors ' +
+                (checked ? 'bg-obsidian/40 border-borderDark/60' : 'bg-obsidian/70 border-borderDark hover:border-amberGold/40') + '">' +
+                '<button type="button" ' +
+                  (hasSublist ? 'data-open-sublist="' + escapeHtml(item.id) + '"' : 'data-toggle-item="' + escapeHtml(item.id) + '"') +
+                  ' aria-label="Toggle ' + escapeHtml(item.title) + '" ' +
+                  'class="mt-0.5 w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ' +
+                  (checked ? 'bg-amberGold border-amberGold text-obsidian' : 'bg-surface border-borderDark hover:border-amberGold/60') + '">' +
+                  (checked
+                    ? '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                    : '') +
+                '</button>' +
+                '<div class="flex-1 min-w-0 ' + (hasSublist ? 'cursor-pointer' : '') + '" ' +
+                  (hasSublist ? 'data-open-sublist="' + escapeHtml(item.id) + '"' : '') + '>' +
+                  '<div class="flex items-center flex-wrap gap-1.5">' +
+                    '<span class="text-sm font-semibold ' + (checked ? 'line-through text-mutedSand' : 'text-parchment') + '">' +
+                      escapeHtml(item.title) +
+                    '</span>' +
+                    (item.missable
+                      ? '<span class="px-1.5 py-0.5 rounded bg-rustRed/20 border border-rustRed/40 text-rustRed text-[10px] font-bold uppercase tracking-wide">Missable</span>'
+                      : '') +
+                  '</div>' +
+                  (item.note ? '<p class="text-xs text-mutedSand mt-0.5">' + escapeHtml(item.note) + '</p>' : '') +
+                  (hasSublist
+                    ? '<div class="mt-2 flex items-center flex-wrap gap-2">' +
+                        '<span class="px-2 py-0.5 rounded-full bg-amberGold/15 border border-amberGold/40 text-amberGlow text-[11px] font-semibold">' +
+                          escapeHtml(subStatus.badgeText) +
+                        '</span>' +
+                        '<span class="text-[11px] text-amberGold font-medium">Tap to open checklist &rsaquo;</span>' +
+                      '</div>'
+                    : '') +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          return (
+            '<div class="accordion-item rounded-2xl bg-surface border border-borderDark overflow-hidden" data-open="' + isOpen + '">' +
+              '<button type="button" data-accordion-key="' + escapeHtml(accKey) + '" ' +
+                'class="w-full px-4 py-3.5 flex items-center justify-between gap-2 hover:bg-surfaceHover transition-colors">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="font-western text-sm font-bold text-amberGlow truncate">' + escapeHtml(cat) + '</span>' +
+                  '<span class="text-xs text-mutedSand font-medium shrink-0">(' + catDone + '/' + allInCat.length + ')</span>' +
+                '</div>' +
+                '<svg class="accordion-chevron w-4 h-4 text-mutedSand shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+                  '<polyline points="6 9 12 15 18 9"/>' +
+                '</svg>' +
+              '</button>' +
+              '<div class="accordion-content">' +
+                '<div class="accordion-inner">' +
+                  '<div class="px-3 pb-3 space-y-2">' + rowsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Bind Accordion toggles
+        container.querySelectorAll('button[data-accordion-key]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const key = btn.getAttribute('data-accordion-key');
+            const current = state.openAccordions[key] !== false;
+            state.openAccordions[key] = !current;
+            const parent = btn.closest('.accordion-item');
+            if (parent) parent.setAttribute('data-open', String(!current));
+            saveState();
+          });
+        });
+
+        // Bind simple item checkboxes
+        container.querySelectorAll('button[data-toggle-item]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-toggle-item');
+            const item = CHECKLIST_ITEMS.find(function (i) {
+              return i.id === id;
+            });
+            if (state.checked[id]) {
+              const title = item ? item.title : 'this item';
+              openConfirmModal({
+                title: 'Uncheck Item?',
+                message: 'Are you sure you want to uncheck "' + title + '"?',
+                confirmLabel: 'Yes, Remove',
+                onConfirm: function () {
+                  delete state.checked[id];
+                  saveState();
+                  render();
+                  checkCelebration(getOverallStats());
+                }
+              });
+            } else {
+              state.checked[id] = true;
+              saveState();
+              render();
+              checkCelebration(getOverallStats());
+            }
+          });
+        });
+
+        // Bind sub-checklist openers
+        container.querySelectorAll('[data-open-sublist]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            const id = el.getAttribute('data-open-sublist');
+            const item = CHECKLIST_ITEMS.find(function (i) {
+              return i.id === id;
+            });
+            if (!item) return;
+            openSublistModal(item);
+          });
+        });
+      }
+
+      function render() {
+        renderTabs();
+        const dashView = document.getElementById('view-dashboard');
+        const chapView = document.getElementById('view-chapter');
+        if (state.activeTab === 'dashboard') {
+          if (dashView) dashView.classList.remove('hidden');
+          if (chapView) chapView.classList.add('hidden');
+          renderDashboard();
+        } else {
+          if (dashView) dashView.classList.add('hidden');
+          if (chapView) chapView.classList.remove('hidden');
+          renderChapterView();
+        }
+      }
+
+      // =========================================================================
+      // SUB-CHECKLIST MODAL LOGIC
+      // =========================================================================
+      function openSublistModal(item) {
+        const status = getItemSublistStatus(item);
+        if (!status) return;
+        state.activeSublistKeys = status.keys;
+        state.activeSublistTitle = item.title;
+        state.sublistSearch = '';
+        const searchInput = document.getElementById('sublist-search-input');
+        if (searchInput) searchInput.value = '';
+        const modal = document.getElementById('sublist-modal');
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+        renderSublistModal();
+      }
+
+      function closeSublistModal() {
+        state.activeSublistKeys = null;
+        const modal = document.getElementById('sublist-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      }
+
+      function renderSublistModal() {
+        const keys = state.activeSublistKeys;
+        if (!keys || !keys.length) return;
+
+        let totalDone = 0;
+        let totalReq = 0;
+        keys.forEach(function (k) {
+          const sub = COMPENDIUM_SUBLISTS[k];
+          if (!sub) return;
+          totalDone += getSublistCount(k);
+          totalReq += sub.requiredCount;
+        });
+
+        document.getElementById('sublist-modal-title').textContent = state.activeSublistTitle;
+        document.getElementById('sublist-modal-subtitle').textContent =
+          totalDone + ' / ' + totalReq + ' completed' + (totalDone >= totalReq ? ' • Main checkbox unlocked!' : ' • Check all to complete main item');
+        document.getElementById('sublist-modal-counter').textContent = totalDone + ' / ' + totalReq;
+
+        const q = state.sublistSearch.trim().toLowerCase();
+        const body = document.getElementById('sublist-modal-body');
+        if (!body) return;
+
+        body.innerHTML = keys.map(function (k) {
+          const sub = COMPENDIUM_SUBLISTS[k];
+          if (!sub) return '';
+          const map = state.compendium[k] || {};
+          const filteredItems = sub.items.filter(function (name) {
+            if (!q) return true;
+            return name.toLowerCase().includes(q);
+          });
+          if (filteredItems.length === 0) return '';
+
+          const sectionHeader = keys.length > 1
+            ? '<div class="flex items-center justify-between px-1 mb-1.5">' +
+                '<span class="font-western text-xs font-bold uppercase tracking-wider text-amberGold">' + escapeHtml(sub.title) + '</span>' +
+                '<span class="text-xs text-mutedSand">' + getSublistCount(k) + ' / ' + sub.requiredCount + '</span>' +
+              '</div>'
+            : '';
+
+          const listHtml = filteredItems.map(function (name) {
+            const checked = !!map[name];
+            return (
+              '<button type="button" data-sub-key="' + escapeHtml(k) + '" data-sub-name="' + escapeHtml(name) + '" ' +
+                'class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl border transition-colors ' +
+                (checked ? 'bg-obsidian/40 border-borderDark/60' : 'bg-obsidian/80 border-borderDark hover:border-amberGold/40') + '">' +
+                '<span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ' +
+                  (checked ? 'bg-amberGold border-amberGold text-obsidian' : 'bg-surface border-borderDark') + '">' +
+                  (checked
+                    ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+                    : '') +
+                '</span>' +
+                '<span class="text-xs sm:text-sm ' + (checked ? 'line-through text-mutedSand' : 'text-parchment') + '">' + escapeHtml(name) + '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          return '<div class="space-y-1.5">' + sectionHeader + listHtml + '</div>';
+        }).join('') || '<p class="text-center text-xs text-mutedSand py-6">No matching sub-items found.</p>';
+
+        body.querySelectorAll('button[data-sub-key]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const k = btn.getAttribute('data-sub-key');
+            const name = btn.getAttribute('data-sub-name');
+            if (!state.compendium[k]) state.compendium[k] = {};
+            if (state.compendium[k][name]) {
+              openConfirmModal({
+                title: 'Uncheck Sub-Item?',
+                message: 'Are you sure you want to uncheck "' + name + '"?',
+                confirmLabel: 'Yes, Remove',
+                onConfirm: function () {
+                  delete state.compendium[k][name];
+                  syncDerivedChecks();
+                  saveState();
+                  renderSublistModal();
+                  render();
+                  checkCelebration(getOverallStats());
+                }
+              });
+            } else {
+              state.compendium[k][name] = true;
+              syncDerivedChecks();
+              saveState();
+              renderSublistModal();
+              render();
+              checkCelebration(getOverallStats());
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // BACKUP EXPORT / IMPORT / RESET
+      // =========================================================================
+      function getExportPayload() {
+        return JSON.stringify({
+          app: "Rachel's RDR2 100% Tracker",
+          exportedAt: new Date().toISOString(),
+          checked: state.checked,
+          subchecks: state.compendium,
+          compendium: state.compendium
+        }, null, 2);
+      }
+
+      function bindGlobalEvents() {
+        // Chapter Search & Hide Done
+        const chapterSearch = document.getElementById('chapter-search-input');
+        if (chapterSearch) {
+          chapterSearch.addEventListener('input', function (e) {
+            state.searchQuery = e.target.value;
+            renderChapterView();
+          });
+        }
+
+        const hideBtn = document.getElementById('btn-hide-done');
+        if (hideBtn) {
+          hideBtn.addEventListener('click', function () {
+            state.hideCompleted = !state.hideCompleted;
+            saveState();
+            renderChapterView();
+          });
+        }
+
+        // Sublist Modal Events
+        document.getElementById('btn-close-sublist').addEventListener('click', closeSublistModal);
+        document.getElementById('sublist-modal').addEventListener('click', function (e) {
+          if (e.target.id === 'sublist-modal') closeSublistModal();
+        });
+        document.getElementById('sublist-search-input').addEventListener('input', function (e) {
+          state.sublistSearch = e.target.value;
+          renderSublistModal();
+        });
+        document.getElementById('btn-sublist-check-all').addEventListener('click', function () {
+          if (!state.activeSublistKeys) return;
+          state.activeSublistKeys.forEach(function (k) {
+            const sub = COMPENDIUM_SUBLISTS[k];
+            if (!sub) return;
+            state.compendium[k] = {};
+            sub.items.forEach(function (name) {
+              state.compendium[k][name] = true;
+            });
+          });
+          syncDerivedChecks();
+          saveState();
+          renderSublistModal();
+          render();
+          checkCelebration(getOverallStats());
+        });
+        document.getElementById('btn-sublist-clear-all').addEventListener('click', function () {
+          if (!state.activeSublistKeys) return;
+          let checkedCount = 0;
+          state.activeSublistKeys.forEach(function (k) {
+            checkedCount += getSublistCount(k);
+          });
+          if (checkedCount === 0) {
+            showToast('Nothing to clear in this list.');
+            return;
+          }
+          const sectionTitle = state.activeSublistTitle || 'this section';
+          openConfirmModal({
+            title: 'Clear All Checked Items?',
+            message: 'Are you sure you want to clear all ' + checkedCount + ' checked items in ' + sectionTitle + '?',
+            confirmLabel: 'Yes, Remove',
+            onConfirm: function () {
+              state.activeSublistKeys.forEach(function (k) {
+                state.compendium[k] = {};
+              });
+              syncDerivedChecks();
+              saveState();
+              renderSublistModal();
+              render();
+              showToast('Cleared ' + checkedCount + ' items.');
+            }
+          });
+        });
+
+        // Copy JSON Backup (using document.execCommand for iframe compatibility)
+        document.getElementById('btn-copy-backup').addEventListener('click', function () {
+          try {
+            const payload = getExportPayload();
+            const ta = document.createElement('textarea');
+            ta.value = payload;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('JSON backup copied to clipboard!');
+          } catch (err) {
+            showToast('Could not copy backup.');
+          }
+        });
+
+        // Download JSON Backup
+        document.getElementById('btn-download-backup').addEventListener('click', function () {
+          try {
+            const blob = new Blob([getExportPayload()], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'rachels-rdr2-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup file downloaded!');
+          } catch (err) {
+            showToast('Download failed.');
+          }
+        });
+
+        // Import Modal
+        const importModal = document.getElementById('import-modal');
+        const closeImport = function () {
+          importModal.classList.add('hidden');
+          importModal.classList.remove('flex');
+        };
+        document.getElementById('btn-open-import').addEventListener('click', function () {
+          document.getElementById('import-json-textarea').value = '';
+          importModal.classList.remove('hidden');
+          importModal.classList.add('flex');
+        });
+        document.getElementById('btn-close-import').addEventListener('click', closeImport);
+        document.getElementById('btn-cancel-import').addEventListener('click', closeImport);
+        document.getElementById('btn-confirm-import').addEventListener('click', function () {
+          try {
+            const raw = document.getElementById('import-json-textarea').value.trim();
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') {
+              showToast('Invalid JSON format.');
+              return;
+            }
+            const validIds = {};
+            CHECKLIST_ITEMS.forEach(function (i) {
+              validIds[i.id] = true;
+            });
+            const cleaned = {};
+            if (parsed.checked && typeof parsed.checked === 'object') {
+              Object.keys(parsed.checked).forEach(function (id) {
+                if (parsed.checked[id] && validIds[id]) cleaned[id] = true;
+              });
+            }
+            state.checked = cleaned;
+            const importedSub = parsed.subchecks || parsed.compendium || null;
+            if (importedSub && typeof importedSub === 'object') {
+              Object.keys(COMPENDIUM_SUBLISTS).forEach(function (key) {
+                const validNames = {};
+                COMPENDIUM_SUBLISTS[key].items.forEach(function (n) {
+                  validNames[n] = true;
+                });
+                const src = importedSub[key] || {};
+                const cleanedSub = {};
+                Object.keys(src).forEach(function (name) {
+                  if (src[name] && validNames[name]) cleanedSub[name] = true;
+                });
+                state.compendium[key] = cleanedSub;
+              });
+            }
+            syncDerivedChecks();
+            saveState();
+            closeImport();
+            render();
+            showToast('Backup restored!');
+          } catch (err) {
+            showToast('Could not parse JSON backup.');
+          }
+        });
+
+        // Reset Modal
+        const resetModal = document.getElementById('reset-modal');
+        const closeReset = function () {
+          resetModal.classList.add('hidden');
+          resetModal.classList.remove('flex');
+        };
+        document.getElementById('btn-open-reset').addEventListener('click', function () {
+          openConfirmModal({
+            title: 'Reset All Progress?',
+            message: 'Are you sure you want to reset ALL progress across every chapter and sub-checklist? This cannot be undone.',
+            confirmLabel: 'Yes, Remove',
+            onConfirm: function () {
+              state.checked = {};
+              Object.keys(COMPENDIUM_SUBLISTS).forEach(function (key) {
+                state.compendium[key] = {};
+              });
+              try {
+                localStorage.removeItem(STORAGE_KEY_EGG_SEEN);
+              } catch (err) {
+                console.warn('Could not clear easter egg key:', err);
+              }
+              saveState();
+              closeReset();
+              render();
+              showToast('All progress reset.');
+            }
+          });
+        });
+        document.getElementById('btn-cancel-reset').addEventListener('click', closeReset);
+        document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+          state.checked = {};
+          Object.keys(COMPENDIUM_SUBLISTS).forEach(function (key) {
+            state.compendium[key] = {};
+          });
+          try {
+            localStorage.removeItem(STORAGE_KEY_EGG_SEEN);
+          } catch (err) {
+            console.warn('Could not clear easter egg key:', err);
+          }
+          saveState();
+          closeReset();
+          render();
+          showToast('All progress reset.');
+        });
+
+        // Reusable Confirmation Modal bindings (Cancel, Accept, Backdrop, Escape)
+        const confirmModal = document.getElementById('confirm-modal');
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('btn-confirm-accept').addEventListener('click', function () {
+          const cb = pendingConfirmCallback;
+          closeConfirmModal();
+          if (cb) cb();
+        });
+        confirmModal.addEventListener('click', function (e) {
+          if (e.target.id === 'confirm-modal') {
+            closeConfirmModal();
+          }
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !confirmModal.classList.contains('hidden')) {
+            closeConfirmModal();
+          }
+        });
+
+        // Celebration Modal Close
+        document.getElementById('btn-close-celebration').addEventListener('click', function () {
+          const modal = document.getElementById('celebration-modal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+      }
+
+      // =========================================================================
+      // INIT
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        loadState();
+        bindGlobalEvents();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
